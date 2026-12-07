@@ -18,4 +18,8 @@ int bp_remove(pid_t pid, uintptr_t addr);
 
 Breakpoint* bp_find(uintptr_t addr);
 
+int bp_disable(pid_t pid, Breakpoint* bp);
+
+int bp_enable(pid_t pid, Breakpoint* bp);
+
 void bp_clear_all(void);

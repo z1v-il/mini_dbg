@@ -80,3 +80,15 @@ void bp_clear_all(void)
     }
 }
 
+
+int bp_disable(pid_t pid, Breakpoint* bp)
+{
+    if (swap_byte(pid, bp->addr,&bp->orig_byte,NULL) == -1) return -1;
+    return 0;
+}
+
+int bp_enable(pid_t pid, Breakpoint* bp)
+{
+    if (swap_byte(pid, bp->addr, 0xCC, NULL) == -1) return -1;
+    return 0;
+}
