@@ -23,3 +23,5 @@ int bp_disable(pid_t pid, Breakpoint* bp);
 int bp_enable(pid_t pid, Breakpoint* bp);
 
 void bp_clear_all(void);
+
+void bp_delete_all(pid_t pid);

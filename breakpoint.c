@@ -80,15 +80,25 @@ void bp_clear_all(void)
     }
 }
 
+void bp_delete_all(pid_t pid)
+{
+    for(int i=0;i<MAX_BREAKPOINTS;i++)
+    {
+        bp_disable(pid,&breakpoints[i]);
+    }
+    bp_clear_all();
+}
 
 int bp_disable(pid_t pid, Breakpoint* bp)
 {
-    if (swap_byte(pid, bp->addr,&bp->orig_byte,NULL) == -1) return -1;
+    if (bp == NULL) return -1;
+    if (swap_byte(pid, bp->addr,bp->orig_byte,NULL) == -1) return -1;
     return 0;
 }
 
 int bp_enable(pid_t pid, Breakpoint* bp)
 {
+    if (bp == NULL) return -1;
     if (swap_byte(pid, bp->addr, 0xCC, NULL) == -1) return -1;
     return 0;
 }

@@ -1,6 +1,7 @@
 #include "process.h"
 #include "registers.h"
 #include "memory.h"
+#include "breakpoint.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -42,6 +43,7 @@ int main()
 
         if (strcmp(command, "attach") == 0)
         {  
+            bp_delete_all(curr_pid);
             if (arg1 == NULL) 
             {
                 printf("usage: attach <pid>\n");
@@ -62,8 +64,10 @@ int main()
                     curr_pid = target_pid; 
             }
         }
+
         else if (strcmp(command, "detach") == 0)
         {
+            bp_delete_all(curr_pid);
             if (curr_pid != 0)
             {
                 bp_clear_all();
@@ -76,6 +80,7 @@ int main()
                 continue;
             }
         }
+
         else if (((strcmp(command, "continue")) == 0) || ((strcmp(command, "c")) == 0))
         {
             if (curr_pid != 0)
@@ -88,6 +93,7 @@ int main()
                 continue;
             }
         }
+
         else if (strcmp(command, "regs") == 0)
         {
             if (curr_pid != 0)
@@ -100,8 +106,10 @@ int main()
                 continue;
             }
         }
+
         else if (strcmp(command, "quit") == 0)
         {
+            bp_delete_all(curr_pid);
             if (curr_pid != 0)
             {
                 bp_clear_all();
@@ -109,22 +117,32 @@ int main()
             }
             break;
         }
+
         else if (strcmp(command, "break") == 0)
         {
             if (curr_pid != 0)
             {
-                bp_set(curr_pid,arg1);
+                if (arg1 == NULL)
+                {
+                printf("usage: break <address>\n");
+                continue;
+                }
+                bp_set(curr_pid,strtoull(arg1, NULL, 16));
             }
-            break;
+            printf("no proccess attached\n");
+            continue;
         }
+
         else if (strcmp(command, "del") == 0)
         {
             if (curr_pid != 0)
             {
-                bp_remove(curr_pid,arg2);
+                bp_remove(curr_pid,arg1);
             }
-            break;
+            printf("no proccess attached\n");
+            continue;
         }
+
         else if (strcmp(command, "read") == 0)
         {
             if (curr_pid == 0)
@@ -162,6 +180,7 @@ int main()
                 printf("failed to read memory\n");
             }
         }
+        
         else
         {
             printf("unknown command\n");
